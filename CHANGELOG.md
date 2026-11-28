@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.0.0-beta.28-aio.9 - 2026-11-28
+
+### Build
+
+- Move to the shared aio-base s6-overlay 3.2.3.2
+
 ## 2.0.0-beta.28-aio.8 - 2026-11-24
 
 ### Fixes
