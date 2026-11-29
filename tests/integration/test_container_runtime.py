@@ -232,7 +232,6 @@ def test_existing_internal_postgres_14_volume_uses_compatible_runtime() -> None:
             )  # nosec B101
 
 
-
 # The environment of the running `python3 src/khoj/main.py` process.
 KHOJ_PROCESS_ENV = (
     "for f in /proc/[0-9]*/cmdline; do "
