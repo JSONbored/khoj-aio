@@ -38,6 +38,16 @@ if [ -z "${POSTGRES_HOST:-}" ]; then
     esac
 fi
 
+# Khoj enables Stripe billing when STRIPE_API_KEY, STRIPE_SIGNING_SECRET and
+# KHOJ_CLOUD_SUBSCRIPTION_URL are merely present, and Unraid passes a blank field as
+# an empty variable, so blank billing and trace fields must not reach Khoj at all.
+for name in STRIPE_API_KEY STRIPE_SIGNING_SECRET STRIPE_KHOJ_PRODUCT_ID \
+    KHOJ_CLOUD_SUBSCRIPTION_URL PROMPTRACE_DIR; do
+    if [ -z "${!name:-}" ]; then
+        unset "${name}"
+    fi
+done
+
 export USE_EMBEDDED_DB="false"
 export KHOJ_ADMIN_EMAIL="${KHOJ_ADMIN_EMAIL:-admin@khoj.local}"
 export KHOJ_HOST="${KHOJ_HOST:-0.0.0.0}"
