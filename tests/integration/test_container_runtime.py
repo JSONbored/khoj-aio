@@ -126,7 +126,9 @@ def seed_postgres_major(pgdata_volume: str, major: int) -> None:
 
 
 @contextmanager
-def container(config_volume: str, pgdata_volume: str):
+def container(
+    config_volume: str, pgdata_volume: str, env: dict[str, str] | None = None
+):
     name = f"khoj-aio-pytest-{uuid.uuid4().hex[:10]}"
     host_port = reserve_host_port()
     command = [
@@ -147,8 +149,10 @@ def container(config_volume: str, pgdata_volume: str):
         "POSTGRES_DB=postgres",
         "-e",
         "POSTGRES_USER=postgres",
-        IMAGE_TAG,
     ]
+    for key, value in (env or {}).items():
+        command.extend(["-e", f"{key}={value}"])
+    command.append(IMAGE_TAG)
     run_command(command)
     try:
         yield name, host_port
@@ -226,3 +230,33 @@ def test_existing_internal_postgres_14_volume_uses_compatible_runtime() -> None:
                 read_container_file(name, "/var/lib/postgresql/data/PG_VERSION").strip()
                 == "14"
             )  # nosec B101
+
+
+
+# The environment of the running `python3 src/khoj/main.py` process.
+KHOJ_PROCESS_ENV = (
+    "for f in /proc/[0-9]*/cmdline; do "
+    "if tr '\\0' ' ' < \"$f\" 2>/dev/null | grep -q '^python3 src/khoj/main.py'; then "
+    "tr '\\0' '\\n' < \"${f%cmdline}environ\"; break; fi; done"
+)
+
+
+def test_blank_billing_fields_never_reach_khoj() -> None:
+    billing = (
+        "STRIPE_API_KEY",
+        "STRIPE_SIGNING_SECRET",
+        "STRIPE_KHOJ_PRODUCT_ID",
+        "KHOJ_CLOUD_SUBSCRIPTION_URL",
+    )
+    env = {name: "" for name in billing}
+    env["PROMPTRACE_DIR"] = "/root/.khoj/promptrace"
+    with (
+        docker_volume("khoj-aio-config") as config_volume,
+        docker_volume("khoj-aio-pg") as pgdata_volume,
+    ):
+        with container(config_volume, pgdata_volume, env) as (name, host_port):
+            wait_for_http(name, host_port)
+            khoj_env = docker_exec(name, KHOJ_PROCESS_ENV).stdout.splitlines()
+            names = {line.split("=", 1)[0] for line in khoj_env}
+            assert not names.intersection(billing)  # nosec B101
+            assert "PROMPTRACE_DIR=/root/.khoj/promptrace" in khoj_env  # nosec B101
