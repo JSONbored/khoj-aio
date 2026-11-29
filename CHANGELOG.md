@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.0.0-beta.28-aio.10 - 2026-11-29
+
+### Features
+
+- Offer Khoj's billing and prompt-trace settings, safe when blank (#73)
+
 ## 2.0.0-beta.28-aio.9 - 2026-11-28
 
 ### Build
