@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1@sha256:2780b5c3bab67f1f76c781860de469442999ed1a0d7992a5efdf2cffc0e3d769
 # checkov:skip=CKV_DOCKER_7:Upstream image is pinned by immutable digest instead of a mutable tag.
 # checkov:skip=CKV_DOCKER_8:The wrapper needs root for s6 init, package install, and managed internal PostgreSQL startup.
-ARG UPSTREAM_VERSION=2.0.0-beta.28
-ARG UPSTREAM_IMAGE_DIGEST=sha256:eb2e44669df44b51cb206b394dc0a00c782ac152dda02c97c9e3dac3d643dbb4
+ARG UPSTREAM_VERSION=2.0.0
+ARG UPSTREAM_IMAGE_DIGEST=sha256:735d8e214be0775180a30d395cb0f45a93dc28e16d6d76b392d7ce6a1149ed69
 FROM jsonbored/aio-base:s6-3.2.3.2@sha256:9de69e8bae1aafc57653274fcc2ae363b0de78c63875c4b1d2dd752f8b759937 AS aio-base
 
 FROM ghcr.io/khoj-ai/khoj@${UPSTREAM_IMAGE_DIGEST}
